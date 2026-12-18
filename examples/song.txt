@@ -1,0 +1,28 @@
+Title: Morning Coffee
+Artist: tabfmt example
+Key: Am
+Capo: none
+
+[Intro]
+e|-----0-------0---|-----0-------0---|
+B|---1---1-------1-|---1---1-------1-|
+G|-2-------2-------|-0-------0-------|
+D|-----------------|-----------------|
+A|-0---------------|-----------------|
+E|-----------------|-3---------------|
+
+[Verse]
+Am             F
+Wake up slowly, open the blinds
+C                  G
+Coffee is brewing, nothing on my mind
+Am             F
+Streets are empty, the city is grey
+C               G/B        Am
+One more cup and I'm on my way
+
+[Chorus]
+F        G        C      Am
+Oh, oh, morning coffee, stay
+F        G          E7
+Don't let the day run away
