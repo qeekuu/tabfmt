@@ -71,3 +71,17 @@ fn is_chord(word: u8[:]) -> bool {
 
 	return i == word.len;
 }
+
+fn is_chord_line(line: u8[:]) -> bool {
+	let ws = words(line);
+	guard ws.len > 0 else{
+		return false;
+	}
+	for w in ws {
+		if !is_chord(w) {
+			return false;
+		}
+	}
+	
+	return true;
+}
