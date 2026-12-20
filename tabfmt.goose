@@ -23,12 +23,6 @@ fn main() {
 		n++;
 		print(n, ": ", it);
 	};
-
-	for c in ["Am", "G/B", "F#m7"] {
-    var out: u8[>..] = [];
-    transpose_chord(out, c, 2);
-    print(c, " -> ", out);
-	}
 }
 
 fn note_len(word: u8[:], i: i64) -> i64 {
@@ -123,5 +117,29 @@ fn transpose_chord(out: u8[>..]&, chord: u8[:], n: i64) {
 		out.append(chord[root..slash + 1]);
 		out.append(transpose_note(chord[slash + 1..], n));
 	}
+}
 
+fn transpose_chord_line(out: u8[>..]&, line: u8[:], n: i64) {
+	var i = 0;
+
+	while i < line.len {
+		if line[i] == ' ' {
+			i++;
+			continue;
+		}
+		let start = i;
+
+		while i < line.len && line[i] != ' ' {
+			i++;
+		}
+
+		if out.len > 0 && out.len >= start {
+			out.push(' ');
+		}
+
+		while out.len < start {
+			out.push(' ');
+		}
+		transpose_chord(out, line[start..i], n);
+	}
 }
