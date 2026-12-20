@@ -7,21 +7,35 @@ const SHARPS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 fn main() {
 	let a = args();
 
-	guard a.len > 1 else {
-		write_stderr("usage: tabfmt <file>\n");
+	guard a.len == 4 && a[1] == "transpose" else {
+		write_stderr("usage: tabfmt transpose number <file>\n");
 		exit(2);
 	}
 
 	var text: u8[>..] = [];
-	guard read_file(a[1], text) else {
-	  write_stderr(str("cannot read ", a[1], "\n"));
+	guard read_file(a[3], text) else {
+	  write_stderr(str("cannot read ", a[3], "\n"));
     exit(1);
 	}
 
-	var n = 0;
+	let n, ok = parse_int(a[2]);
+	guard ok else {
+		write_stderr(str("cannot parse ", a[2], "\n"));
+		exit(2);
+	}
+
+	if ends_with(text, "\n") {
+		text.pop();
+	}
+
 	each_split(text, '\n') {
-		n++;
-		print(n, ": ", it);
+		if is_chord_line(it) {
+			var out: u8[>..] = [];
+			transpose_chord_line(out, it, n);
+			print(out);
+		} else {
+			print(it);
+		}
 	};
 }
 
