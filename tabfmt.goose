@@ -2,6 +2,7 @@ import std;
 import os;
 
 const SUFFIXES = ["maj", "min", "dim", "aug", "sus", "add", "m"];
+const SHARPS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
 fn main() {
 	let a = args();
@@ -84,4 +85,19 @@ fn is_chord_line(line: u8[:]) -> bool {
 	}
 	
 	return true;
+}
+
+recursive fn note_index(note: u8[:]) -> i64 {
+	for s, i in SHARPS {
+		if note == s {
+			return i; 
+		}
+	}
+
+	if note.len == 2 && note[1] == 'b' {
+		let base = note_index(note[..1]);
+		return (base -1) % 12;	
+	}
+
+	return -1;
 }
