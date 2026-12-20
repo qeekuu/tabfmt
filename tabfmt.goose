@@ -169,24 +169,32 @@ fn transpose_chord_line(out: u8[>..]&, line: u8[:], n: i64) {
     var i = 0;
 
     while i < line.len {
-        if line[i] == ' ' {
+        if is_space(line[i]) {
             i++;
             continue;
         }
         let start = i;
 
-        while i < line.len && line[i] != ' ' {
+        while i < line.len && !is_space(line[i]) {
             i++;
         }
 
         if out.len > 0 && out.len >= start {
-            out.push(' ');
+            out.push(line[start - 1]);
         }
 
         while out.len < start {
-            out.push(' ');
+            if is_space(line[out.len]) {
+                out.push(line[out.len]);
+            } else {
+                out.push(' ');
+            }
         }
         transpose_chord(out, line[start..i], n);
+    }
+
+    if ends_with(line, "\r") {
+        out.push('\r');
     }
 }
 
