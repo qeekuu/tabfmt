@@ -7,20 +7,26 @@ const SHARPS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 fn main() {
 	let a = args();
 
-	guard a.len == 4 && a[1] == "transpose" else {
-		write_stderr("usage: tabfmt transpose number <file>\n");
+	if a.len == 4 && a[1] == "transpose" {
+		run_transpose(a[2], a[3]);
+	} else if a.len == 3 && a[1] == "check" {
+		run_check(a[2]);
+	} else {
+		write_stderr("usage: tabfmt transpose <n> <file>\n       tabfmt check <file>\n");
 		exit(2);
 	}
+}
 
+fn run_transpose(num: u8[:], path: u8[:]) {
 	var text: u8[>..] = [];
-	guard read_file(a[3], text) else {
-	  write_stderr(str("cannot read ", a[3], "\n"));
+	guard read_file(path, text) else {
+	  write_stderr(str("cannot read ", path, "\n"));
     exit(1);
 	}
 
-	let n, ok = parse_int(a[2]);
+	let n, ok = parse_int(num);
 	guard ok else {
-		write_stderr(str("cannot parse ", a[2], "\n"));
+		write_stderr(str("cannot parse ", num, "\n"));
 		exit(2);
 	}
 
@@ -47,6 +53,10 @@ fn main() {
 		result.push('\n');
 	};
 	write_stdout(result);
+}
+
+fn run_check(path: u8[:]) {
+	print("check: ", path);
 }
 
 fn note_len(word: u8[:], i: i64) -> i64 {
