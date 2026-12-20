@@ -28,15 +28,25 @@ fn main() {
 		text.pop();
 	}
 
+	var result: u8[>..] = [];
 	each_split(text, '\n') {
 		if is_chord_line(it) {
 			var out: u8[>..] = [];
 			transpose_chord_line(out, it, n);
-			print(out);
+			result.append(out);
+		} else if is_tab_line(it) {
+			var out: u8[>..] = [];
+			guard transpose_tab_line(out, it, n) else {
+				write_stderr(str("fret below 0 in line: ", it, "\n"));
+				exit(1);
+			}
+			result.append(out);
 		} else {
-			print(it);
+			result.append(it);
 		}
+		result.push('\n');
 	};
+	write_stdout(result);
 }
 
 fn note_len(word: u8[:], i: i64) -> i64 {
@@ -156,4 +166,43 @@ fn transpose_chord_line(out: u8[>..]&, line: u8[:], n: i64) {
 		}
 		transpose_chord(out, line[start..i], n);
 	}
+}
+
+fn is_tab_line(line: u8[:]) -> bool {
+	if line.len >= 2 && (line[0] == 'e' || (line[0] >= 'A' && line[0] <= 'G')) && line[1] == '|' {
+    return true;
+	}
+	return false;
+}
+
+fn transpose_tab_line(out: u8[>..]&, line: u8[:], n: i64) -> bool {
+	var i = 0;
+
+	while i < line.len {
+		if !ascii::is_digit(line[i]) {
+			out.push(line[i]);
+			i++;
+			continue;
+		}
+		let start = i;
+
+		while i < line.len && ascii::is_digit(line[i]) {
+			i++;
+		}
+
+		let fret, ok = parse_int(line[start..i]);
+		if !ok || fret + n < 0 {
+			return false;
+		}
+		format(out, fret + n);
+
+		while out.len > i && i < line.len && line[i] == '-' {
+			i++;
+		}
+		while out.len < i {
+			out.push('-');
+		}
+	}
+
+	return true;
 }
