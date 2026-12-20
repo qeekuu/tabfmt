@@ -23,6 +23,12 @@ fn main() {
 		n++;
 		print(n, ": ", it);
 	};
+
+	for c in ["Am", "G/B", "F#m7"] {
+    var out: u8[>..] = [];
+    transpose_chord(out, c, 2);
+    print(c, " -> ", out);
+	}
 }
 
 fn note_len(word: u8[:], i: i64) -> i64 {
@@ -100,4 +106,22 @@ recursive fn note_index(note: u8[:]) -> i64 {
 	}
 
 	return -1;
+}
+
+fn transpose_note(note: u8[:], n: i64) -> const u8[:] {
+    return SHARPS[(note_index(note) + n) % 12];
+}
+
+fn transpose_chord(out: u8[>..]&, chord: u8[:], n: i64) {
+	let root = note_len(chord, 0);
+	out.append(transpose_note(chord[..root], n));
+
+	let slash = find(chord, "/");
+	if slash < 0 {
+		out.append(chord[root..]);
+	} else {
+		out.append(chord[root..slash + 1]);
+		out.append(transpose_note(chord[slash + 1..], n));
+	}
+
 }
