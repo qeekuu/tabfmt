@@ -8,7 +8,7 @@ It transposes chords and tab frets, and checks tab blocks for formatting mistake
 
 ## Build
 
-Requires the [Goose compiler](https://github.com/aardappel/goose/releases) (tested with v2026.6) and gcc or clang.
+Requires the [Goose compiler](https://github.com/aardappel/goose/releases) (tested with v2026.6), git, and gcc or clang. The first build downloads [squawk](https://github.com/qeekuu/squawk), which prints the error reports.
 
 ```
 git clone https://github.com/qeekuu/tabfmt.git
@@ -72,7 +72,13 @@ Reports tab blocks that do not have 6 strings, or whose lines differ in length.
 ```
 $ ./tabfmt check examples/broken.txt
 examples/broken.txt:3: error: length 7, expected 8
+B|--1-|
+^~~~~~~ this line
+  examples/broken.txt:2: block starts here
+
 examples/broken.txt:10: error: block has 5 strings, expected 6
+e|--0--|
+^~~~~~~~ block starts here
 ```
 
 Problems are written to stderr in the same `file:line: error: message` format as the Goose compiler.

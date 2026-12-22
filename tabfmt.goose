@@ -1,10 +1,10 @@
+import squawk from "qeekuu/squawk@v0.1.0";
+
 import std;
 import os;
 
 const SUFFIXES = ["maj", "min", "dim", "aug", "sus", "add", "m"];
 const SHARPS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-
-struct Problem { line: i64, message: u8[] }
 
 fn main() {
     let a = args();
@@ -22,14 +22,12 @@ fn main() {
 fn run_transpose(num: u8[:], path: u8[:]) {
     var text: u8[>..] = [];
     guard read_file(path, text) else {
-        write_stderr(str("cannot read ", path, "\n"));
-        exit(2);
+        squawk::fatal(str("cannot read ", path));
     }
 
     let n, ok = parse_int(num);
     guard ok else {
-        write_stderr(str("cannot parse ", num, "\n"));
-        exit(2);
+        squawk::fatal(str("cannot parse ", num));
     }
 
     if ends_with(text, "\n") {
@@ -45,8 +43,7 @@ fn run_transpose(num: u8[:], path: u8[:]) {
         } else if is_tab_line(it) {
             var out: u8[>..] = [];
             guard transpose_tab_line(out, it, n) else {
-                write_stderr(str("fret below 0 in line: ", it, "\n"));
-                exit(1);
+                squawk::fatal(str("fret below 0 in line: ", it), 1);
             }
             result.append(out);
         } else {
@@ -60,24 +57,19 @@ fn run_transpose(num: u8[:], path: u8[:]) {
 fn run_check(path: u8[:]) {
     var text: u8[>..] = [];
     guard read_file(path, text) else {
-        write_stderr(str("cannot read ", path, "\n"));
-        exit(2);
+        squawk::fatal(str("cannot read ", path));
     }
 
-    var problems: Problem[>..] = [];
-    check_tabs(problems, text);
+    var diags = squawk::Diagnostics { .. };
+    check_tabs(diags, text);
 
-    if problems.len == 0 {
+    if diags.items.len == 0 {
         write_stderr("Tab is valid\n");
         return;
     }
 
-    var report: u8[>..] = [];
-    for p in problems {
-        format(report, path, ":", p.line, ": error: ", p.message, "\n");
-    }
-    write_stderr(report);
-    exit(1);
+    diags.emit([squawk::Source { name: path, text: text }]);
+    exit(diags.exit_code());
 }
 
 fn note_len(word: u8[:], i: i64) -> i64 {
@@ -246,7 +238,7 @@ fn transpose_tab_line(out: u8[>..]&, line: u8[:], n: i64) -> bool {
     return true;
 }
 
-fn check_tabs(problems: Problem[>..]&, text: u8[:]) {
+fn check_tabs(diags: squawk::Diagnostics&, text: u8[:]) {
     var lnr = 0;
     var strings = 0;
     var first_nr = 0;
@@ -259,17 +251,29 @@ fn check_tabs(problems: Problem[>..]&, text: u8[:]) {
                 first_nr = lnr;
                 first_len = it.len;
             } else if it.len != first_len {
-                problems.push(Problem { lnr, str("length ", it.len, ", expected ", first_len) });
+                diags.error(squawk::Diagnostic {
+                    message: str("length ", it.len, ", expected ", first_len),
+                    labels: [
+                        squawk::at_line(lnr, "this line"),
+                        squawk::at_line(first_nr, "block starts here", false),
+                    ],
+                });
             }
             strings++;
         } else {
             if strings != 0 && strings != 6 {
-                problems.push(Problem { first_nr, str("block has ", strings, " strings, expected 6") });
+                diags.error(squawk::Diagnostic {
+                    message: str("block has ", strings, " strings, expected 6"),
+                    labels:  [squawk::at_line(first_nr, "block starts here")],
+                });
             }
             strings = 0;
         }
     };
     if strings != 0 && strings != 6 {
-        problems.push(Problem { first_nr, str("block has ", strings, " strings, expected 6") });
+        diags.error(squawk::Diagnostic {
+            message: str("block has ", strings, " strings, expected 6"),
+            labels:  [squawk::at_line(first_nr, "block starts here")],
+        });
     }
 }
