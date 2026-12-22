@@ -4,6 +4,8 @@ import os;
 const SUFFIXES = ["maj", "min", "dim", "aug", "sus", "add", "m"];
 const SHARPS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
+struct Problem { line: i64, message: u8[] }
+
 fn main() {
     let a = args();
 
@@ -62,13 +64,20 @@ fn run_check(path: u8[:]) {
         exit(2);
     }
 
-    let problems = check_tabs(text);
+    var problems: Problem[>..] = [];
+    check_tabs(problems, text);
 
-    if problems > 0 {
-        exit(1);
-    } else {
-        print("Tab is valid");
+    if problems.len == 0 {
+        write_stderr("Tab is valid\n");
+        return;
     }
+
+    var report: u8[>..] = [];
+    for p in problems {
+        format(report, path, ":", p.line, ": error: ", p.message, "\n");
+    }
+    write_stderr(report);
+    exit(1);
 }
 
 fn note_len(word: u8[:], i: i64) -> i64 {
@@ -237,8 +246,7 @@ fn transpose_tab_line(out: u8[>..]&, line: u8[:], n: i64) -> bool {
     return true;
 }
 
-fn check_tabs(text: u8[:]) -> i64 {
-    var problems = 0;
+fn check_tabs(problems: Problem[>..]&, text: u8[:]) {
     var lnr = 0;
     var strings = 0;
     var first_nr = 0;
@@ -251,22 +259,17 @@ fn check_tabs(text: u8[:]) -> i64 {
                 first_nr = lnr;
                 first_len = it.len;
             } else if it.len != first_len {
-                print("line ", lnr, ": length ", it.len, ", expected ", first_len);
-                problems++;
+                problems.push(Problem { lnr, str("length ", it.len, ", expected ", first_len) });
             }
             strings++;
         } else {
             if strings != 0 && strings != 6 {
-                print("line ", first_nr, ": block has ", strings, " strings, expected 6");
-                problems++;
+                problems.push(Problem { first_nr, str("block has ", strings, " strings, expected 6") });
             }
             strings = 0;
         }
     };
     if strings != 0 && strings != 6 {
-        print();
-        print("line ", first_nr, ": block has ", strings, " strings, expected 6");
-        problems++;
+        problems.push(Problem { first_nr, str("block has ", strings, " strings, expected 6") });
     }
-    return problems;
 }

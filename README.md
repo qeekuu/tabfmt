@@ -71,9 +71,11 @@ Reports tab blocks that do not have 6 strings, or whose lines differ in length.
 
 ```
 $ ./tabfmt check examples/broken.txt
-line 3: length 7, expected 8
-line 10: block has 5 strings, expected 6
+examples/broken.txt:3: error: length 7, expected 8
+examples/broken.txt:10: error: block has 5 strings, expected 6
 ```
+
+Problems are written to stderr in the same `file:line: error: message` format as the Goose compiler.
 
 The exit code is 0 if the tab is valid, 1 if problems were found, and 2 if the file cannot be read or the arguments are wrong.
 
