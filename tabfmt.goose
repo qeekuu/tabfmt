@@ -1,4 +1,4 @@
-import squawk from "qeekuu/squawk@v0.2.0";
+import squawk from "qeekuu/squawk@v0.2.1";
 import squawk.term.tty;
 
 import std;
