@@ -1,4 +1,5 @@
-import squawk from "qeekuu/squawk@v0.1.0";
+import squawk from "qeekuu/squawk@v0.2.0";
+import squawk.term.tty;
 
 import std;
 import os;
@@ -7,6 +8,7 @@ const SUFFIXES = ["maj", "min", "dim", "aug", "sus", "add", "m"];
 const SHARPS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
 fn main() {
+    squawk::detect_terminal();
     let a = args();
 
     if a.len == 4 && a[1] == "transpose" {
